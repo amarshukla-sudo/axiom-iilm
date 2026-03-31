@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AXIOM — AI Teaching Agent | Dr. Amar Shukla | IILM University</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,300&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<style>
+:root{
+  --bg:#f9f9f8;--bg2:#f2f1ef;--bg3:#ebebea;--bg4:#e4e3e1;
+  --white:#ffffff;--border:#e0dedd;--border2:#d0cecc;
+  --text1:#1a1a18;--text2:#3d3d3a;--text3:#787772;--text4:#a8a7a3;
+  --orange:#d97757;--orange2:#c96845;--orange3:rgba(217,119,87,.1);
+  --orange4:rgba(217,119,87,.18);
+  --blue:#1e6fa5;--green:#2d7a4f;--red:#c0392b;
+  --font:'Plus Jakarta Sans',sans-serif;--font-display:'Fraunces',serif;--font-ui:'Space Grotesk',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{font-family:var(--font);font-feature-settings:'cv02','cv03','cv04','cv11';background:var(--bg);color:var(--text1);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:5px}::-webkit-scrollbar-thumb:hover{background:var(--text4)}
+
+/* TOPBAR */
+#topbar{
+  height:60px;flex-shrink:0;display:flex;align-items:center;padding:0 18px;
+  background:var(--white);border-bottom:1px solid var(--border);
+  gap:12px;position:relative;z-index:100;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,#d97757,#c46b48);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  box-shadow:0 2px 8px rgba(217,119,87,.3);
+}
+.brand-name{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:800;color:var(--text1);letter-spacing:2px;font-style:italic}
+.brand-sub{font-size:.6rem;color:var(--text3);letter-spacing:.3px;line-height:1.2}
+.brand-badge{background:var(--orange3);border:1px solid rgba(217,119,87,.3);color:var(--orange2);font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:20px;letter-spacing:.5px;margin-left:2px}
+
+/* NAV TABS */
+.nav-tabs{display:flex;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;margin-left:6px}
+.ntab{background:none;border:none;color:var(--text3);font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:500;padding:6px 14px;border-radius:8px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ntab:hover{color:var(--text1);background:var(--bg3)}
+.ntab.on{background:var(--white);color:var(--text1);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ntab.on.tc{color:var(--orange2)}
+.ntab.on.tq{color:#6c3a9e}
+.ntab.on.tf{color:#b45309}
+.ntab.on.tp{color:var(--green)}
+.ntab.on.tcode{color:var(--red)}
+.ntab.on.ttask{color:#0369a1}
+.ntab.on.tacad{color:#065f46}
+
+.mode-strip{display:flex;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:3px;margin-left:6px}
+.mpill{background:none;border:none;color:var(--text3);font-family:var(--font);font-size:.78rem;font-weight:500;padding:5px 13px;border-radius:6px;cursor:pointer;transition:all .2s}
+.mpill.on{background:var(--white);color:var(--orange2);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:7px}
+.live-badge{display:flex;align-items:center;gap:5px;background:rgba(45,122,79,.08);border:1px solid rgba(45,122,79,.2);border-radius:20px;padding:4px 11px;font-size:.71rem;color:var(--green);font-weight:500}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.ib{width:32px;height:32px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .2s}
+.ib:hover{background:var(--bg3);color:var(--text1);border-color:var(--border2)}
+.voice-btn{color:var(--orange2);border-color:rgba(217,119,87,.3)}
+.voice-btn.on{background:rgba(217,119,87,.1);animation:pulse .6s infinite}
+
+/* LAYOUT */
+#layout{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+#sidebar{width:245px;flex-shrink:0;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sb-head{padding:14px 12px 8px}
+.sb-lbl{font-size:.65rem;font-weight:700;color:var(--text4);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:7px;padding:0 4px}
+.slist{flex:1;overflow-y:auto;padding:0 10px 8px}
+.sitem{display:flex;align-items:flex-start;gap:7px;padding:7px 9px;border-radius:8px;cursor:pointer;transition:all .15s;margin-bottom:1px;border:1px solid transparent}
+.sitem:hover{background:var(--bg2);border-color:var(--border)}
+.sitem.done{background:rgba(45,122,79,.05)}
+.snum{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--text4);padding-top:2px;flex-shrink:0;min-width:20px}
+.stitle{font-size:.78rem;color:var(--text2);line-height:1.4;font-weight:400}
+.sitem:hover .snum{color:var(--orange2)}.sitem:hover .stitle{color:var(--text1)}
+.sitem.done .snum{color:var(--green)}.sitem.done .stitle{color:var(--green)}
+.sb-div{height:1px;background:var(--border);margin:6px 10px}
+.qwrap{padding:8px 10px 10px}
+.qbtn{width:100%;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;font-family:var(--font);font-size:.76rem;font-weight:400;padding:7px 10px;text-align:left;cursor:pointer;transition:all .15s;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.qbtn:hover{background:var(--bg2);border-color:var(--orange2);color:var(--orange2)}
+.iilm-wrap{padding:10px 10px 14px;margin-top:auto}
+.iilm-box{background:linear-gradient(135deg,rgba(217,119,87,.07),rgba(217,119,87,.03));border:1px solid rgba(217,119,87,.2);border-radius:10px;padding:12px;text-align:center}
+.iilm-name{font-family:'Space Grotesk',sans-serif;font-size:.72rem;font-weight:800;letter-spacing:1.5px;color:var(--orange2);margin-bottom:3px}
+.iilm-dept{font-size:.62rem;color:var(--text3);line-height:1.5}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.panel{flex:1;display:none;flex-direction:column;overflow:hidden}
+.panel.active{display:flex}
+
+/* CHAT */
+#welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 40px;text-align:center}
+#welcome.hidden{display:none}
+.w-icon{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#d97757,#c46b48);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:18px;box-shadow:0 8px 24px rgba(217,119,87,.25)}
+.w-title{font-family:'Fraunces',serif;font-size:2.2rem;font-weight:800;color:var(--text1);margin-bottom:8px;font-style:italic;letter-spacing:-0.5px}
+.w-sub{color:var(--text3);font-size:.92rem;max-width:400px;line-height:1.75;margin-bottom:6px;font-weight:400}
+.w-iilm{font-size:.73rem;color:var(--orange2);margin-bottom:26px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+.chip{background:var(--white);border:1px solid var(--border2);color:var(--text2);border-radius:20px;font-size:.8rem;font-weight:400;padding:7px 16px;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.chip:hover{border-color:var(--orange2);color:var(--orange2);background:var(--orange3);transform:translateY(-1px);box-shadow:0 4px 12px rgba(217,119,87,.12)}
+
+#chat{flex:1;overflow-y:auto;padding:20px 0;display:none;flex-direction:column}
+.mrow{padding:6px 20px;display:flex;gap:12px;animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mrow.user{justify-content:flex-end}
+.av{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.av.bot{background:linear-gradient(135deg,#d97757,#c46b48);font-size:13px;box-shadow:0 2px 8px rgba(217,119,87,.25)}
+.av.user{background:var(--bg3);border:1px solid var(--border2);font-size:.66rem;font-weight:700;font-family:'Fraunces',serif;color:var(--text2)}
+.bwrap{max-width:74%;min-width:0}
+.bub{border-radius:14px;padding:12px 16px;font-size:.88rem;line-height:1.78;word-break:break-word;font-weight:400}
+.bub.user{background:var(--orange2);color:#fff;border-radius:14px 14px 3px 14px;box-shadow:0 2px 8px rgba(196,107,72,.2)}
+.bub.bot{background:var(--white);border:1px solid var(--border);color:var(--text1);border-radius:3px 14px 14px 14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.mtime{font-size:.63rem;color:var(--text4);margin-top:4px;padding:0 2px}
+.mrow.user .mtime{text-align:right}
+.bub.bot h1,.bub.bot h2,.bub.bot h3{font-family:'Fraunces',serif;color:var(--text1);margin:13px 0 6px;line-height:1.3;font-weight:700;font-style:italic}
+.bub.bot h1{font-size:1.1rem}.bub.bot h2{font-size:.98rem}.bub.bot h3{font-size:.9rem;color:var(--orange2)}
+.bub.bot p{margin:5px 0}.bub.bot ul,.bub.bot ol{padding-left:18px;margin:5px 0}.bub.bot li{margin:3px 0}
+.bub.bot strong{color:var(--text1);font-weight:600}
+.bub.bot code{font-family:'JetBrains Mono',monospace;font-size:.79rem;background:#f4f4f2;border:1px solid var(--border2);border-radius:4px;padding:1px 5px;color:#d97757}
+.bub.bot pre{background:#fafaf9!important;border:1px solid var(--border)!important;border-radius:10px!important;padding:0!important;margin:11px 0!important;overflow:hidden!important;box-shadow:0 2px 8px rgba(0,0,0,.06)!important}
+.code-hdr{display:flex;align-items:center;justify-content:space-between;padding:7px 13px;background:#f2f2f0;border-bottom:1px solid var(--border)}
+.lang-lbl{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.copybtn,.runbtn{background:none;border:1px solid var(--border2);color:var(--text3);border-radius:5px;font-size:.65rem;padding:2px 8px;cursor:pointer;transition:all .2s;margin-left:4px;font-family:var(--font)}
+.copybtn:hover{border-color:var(--orange2);color:var(--orange2)}.copybtn.ok{color:var(--green);border-color:var(--green)}
+.runbtn:hover{border-color:var(--green);color:var(--green)}
+.bub.bot pre code{display:block;padding:13px!important;background:transparent!important;border:none!important;border-radius:0!important;font-size:.82rem!important;overflow-x:auto;white-space:pre}
+.bub.bot blockquote{border-left:3px solid var(--orange2);padding-left:13px;margin:7px 0;color:var(--text3)}
+.bub.bot table{width:100%;border-collapse:collapse;margin:9px 0;font-size:.84rem}
+.bub.bot th{background:var(--bg2);color:var(--text1);padding:7px 11px;text-align:left;border:1px solid var(--border);font-weight:600}
+.bub.bot td{padding:6px 11px;border:1px solid var(--border);color:var(--text2)}
+.bub.bot tr:nth-child(even) td{background:var(--bg)}
+.bub.bot hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+.trow{padding:6px 20px;display:flex;gap:12px}
+.tbub{background:var(--white);border:1px solid var(--border);border-radius:3px 14px 14px 14px;padding:12px 16px;display:flex;align-items:center;gap:5px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--border2);animation:bd .9s infinite}
+.tdot:nth-child(2){animation-delay:.18s}.tdot:nth-child(3){animation-delay:.36s}
+@keyframes bd{0%,60%,100%{transform:translateY(0);background:var(--border2)}30%{transform:translateY(-5px);background:var(--orange2)}}
+.tool-pill{display:inline-flex;align-items:center;gap:5px;background:var(--orange3);border:1px solid rgba(217,119,87,.25);border-radius:20px;padding:3px 10px;font-size:.7rem;color:var(--orange2);margin:4px 20px 0;animation:fi .3s ease;font-weight:500}
+.tool-dot{width:5px;height:5px;border-radius:50%;background:var(--orange2);animation:pulse .6s infinite}
+
+/* PDF ACTIVE BAR */
+.pdf-bar{display:flex;align-items:center;gap:9px;background:rgba(180,83,9,.06);border-bottom:1px solid rgba(180,83,9,.15);padding:8px 18px;font-size:.8rem;color:#92400e;font-weight:500;flex-shrink:0}
+.pdf-bar button{margin-left:auto;background:none;border:1px solid rgba(180,83,9,.25);color:#92400e;border-radius:5px;font-size:.7rem;padding:2px 9px;cursor:pointer}
+.pdf-bar button:hover{background:rgba(180,83,9,.06)}
+
+/* INPUT AREA */
+#iarea{border-top:1px solid var(--border);background:var(--white);padding:12px 18px;box-shadow:0 -2px 8px rgba(0,0,0,.04)}
+.irow{display:flex;gap:8px;align-items:flex-end}
+.input-wrap{flex:1;position:relative}
+#minput{
+  width:100%;background:var(--bg2);border:1px solid var(--border2);
+  border-radius:12px;color:var(--text1);font-family:var(--font);font-size:.88rem;
+  font-weight:400;padding:11px 44px 11px 14px;resize:none;outline:none;
+  min-height:46px;max-height:130px;transition:border-color .2s,box-shadow .2s;line-height:1.55;
+}
+#minput:focus{border-color:var(--orange2);box-shadow:0 0 0 3px var(--orange3);background:var(--white)}
+#minput::placeholder{color:var(--text4)}
+.upload-btn{position:absolute;right:11px;bottom:10px;width:26px;height:26px;border-radius:6px;background:none;border:1px solid var(--border2);color:var(--text4);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.78rem;transition:all .2s}
+.upload-btn:hover{border-color:var(--orange2);color:var(--orange2)}
+#sendbtn{
+  width:46px;height:46px;border-radius:11px;
+  background:var(--orange2);border:none;color:#fff;font-size:.95rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .2s;box-shadow:0 2px 8px rgba(196,107,72,.3);
+}
+#sendbtn:hover{background:var(--orange);transform:translateY(-1px);box-shadow:0 4px 14px rgba(196,107,72,.35)}
+#sendbtn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.hint{font-size:.69rem;color:var(--text4);margin-top:6px;display:flex;align-items:center;gap:10px}
+.hint b{color:var(--text3);font-weight:500}
+
+/* QUIZ */
+#quiz-panel{padding:24px;overflow-y:auto;flex-direction:column}
+.q-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.q-title{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:800;color:var(--text1);font-style:italic}
+.timer{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:var(--orange2);background:var(--orange3);border:1px solid rgba(217,119,87,.25);padding:5px 13px;border-radius:9px;min-width:56px;text-align:center}
+.timer.urgent{color:var(--red);border-color:rgba(192,57,43,.3);background:rgba(192,57,43,.06);animation:pulse .5s infinite}
+.quiz-setup{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:26px;max-width:500px;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.quiz-setup h2{font-family:'Fraunces',serif;font-size:1rem;font-weight:700;color:var(--text1);margin-bottom:16px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.sf label{display:block;font-size:.7rem;font-weight:600;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+.sf select,.sf input[type=number]{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;color:var(--text1);font-family:var(--font);font-size:.86rem;padding:8px 11px;outline:none}
+.sf select:focus,.sf input:focus{border-color:var(--orange2)}
+.start-btn{width:100%;background:var(--orange2);color:#fff;border:none;border-radius:10px;font-family:'Fraunces',serif;font-weight:700;font-size:.92rem;padding:12px;cursor:pointer;transition:all .2s;box-shadow:0 3px 10px rgba(196,107,72,.25)}
+.start-btn:hover{background:var(--orange);transform:translateY(-1px)}
+.q-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:26px;max-width:680px;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.qnum{font-size:.7rem;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+.qtext{font-size:1rem;font-weight:500;color:var(--text1);line-height:1.65;margin-bottom:20px}
+.qopts{display:flex;flex-direction:column;gap:8px}
+.qopt{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px;font-size:.88rem;color:var(--text2)}
+.qopt:hover{border-color:var(--orange2);background:var(--orange3);color:var(--text1)}
+.qopt.sel{border-color:var(--orange2);background:rgba(217,119,87,.08);color:var(--text1)}
+.qopt.ok{border-color:var(--green);background:rgba(45,122,79,.07);color:var(--green)}
+.qopt.bad{border-color:var(--red);background:rgba(192,57,43,.06);color:var(--red)}
+.opt-l{width:26px;height:26px;border-radius:50%;background:var(--bg3);color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0}
+.qopt.sel .opt-l{background:var(--orange2);color:#fff}
+.qopt.ok .opt-l{background:var(--green);color:#fff}
+.qopt.bad .opt-l{background:var(--red);color:#fff}
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.qnav-btn{background:var(--bg2);border:1px solid var(--border2);color:var(--text2);border-radius:9px;font-family:var(--font);font-size:.84rem;font-weight:500;padding:8px 18px;cursor:pointer;transition:all .2s}
+.qnav-btn:hover{background:var(--bg3);color:var(--text1)}
+.qnav-btn.pri{background:var(--orange2);color:#fff;border:none;box-shadow:0 2px 8px rgba(196,107,72,.25)}
+.qpbar{flex:1;height:4px;background:var(--border);border-radius:2px;margin:0 14px;overflow:hidden}
+.qpfill{height:100%;background:var(--orange2);border-radius:2px;transition:width .3s}
+.qresult{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:30px;max-width:460px;margin:0 auto;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.rscore{font-family:'Fraunces',serif;font-size:3.5rem;font-weight:800;margin:10px 0}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.rstat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px}
+.rstat .n{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700}
+.rstat .l{font-size:.7rem;color:var(--text4);margin-top:2px}
+
+/* FLASHCARD */
+#flash-panel{align-items:center;overflow-y:auto;padding:24px;flex-direction:column}
+.flash-wrap{width:100%;max-width:560px}
+.fsetup{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.fsetup h2{font-family:'Fraunces',serif;font-size:1rem;font-weight:700;color:var(--text1);margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.68rem;font-weight:700;color:var(--text4);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
+.field input{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;color:var(--text1);font-family:var(--font);font-size:.86rem;padding:9px 12px;outline:none}
+.field input:focus{border-color:var(--orange2)}
+.field select{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;color:var(--text1);font-family:var(--font);font-size:.86rem;padding:9px 12px;outline:none}
+.gen-btn{width:100%;background:var(--orange2);color:#fff;border:none;border-radius:9px;font-family:'Fraunces',serif;font-weight:700;font-size:.9rem;padding:12px;cursor:pointer;box-shadow:0 3px 10px rgba(196,107,72,.25);transition:all .2s}
+.gen-btn:hover{background:var(--orange);transform:translateY(-1px)}
+.fcard{width:100%;min-height:210px;background:var(--white);border:1px solid var(--border2);border-radius:14px;padding:28px 24px;cursor:pointer;transition:all .3s;position:relative;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.fcard:hover{border-color:var(--orange2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(217,119,87,.1)}
+.fcard.flip{background:var(--bg2);border-color:var(--border2)}
+.flbl{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.fcard:not(.flip) .flbl{color:var(--orange2)}
+.fcard.flip .flbl{color:var(--text4)}
+.fterm{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:800;color:var(--text1);line-height:1.4;margin-bottom:6px}
+.fdef{font-size:.88rem;color:var(--text2);line-height:1.7;display:none}
+.fcard.flip .fdef{display:block}
+.fcard.flip .fterm{font-size:.8rem;color:var(--text3);font-weight:400;font-family:var(--font);margin-bottom:12px}
+.fhint{font-size:.66rem;color:var(--text4);position:absolute;bottom:12px;right:16px}
+.fnav{display:flex;gap:9px;align-items:center;justify-content:center;margin-bottom:10px}
+.fb{background:var(--white);border:1px solid var(--border2);color:var(--text2);border-radius:8px;font-size:.82rem;font-weight:500;padding:8px 16px;cursor:pointer;transition:all .2s}
+.fb:hover{background:var(--bg2)}
+.fb.know{border-color:var(--green);color:var(--green);background:rgba(45,122,79,.06)}
+.fb.dk{border-color:var(--red);color:var(--red);background:rgba(192,57,43,.05)}
+.fcnt{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text4);min-width:55px;text-align:center}
+
+/* PROGRESS */
+#progress-panel{flex-direction:column;overflow-y:auto;padding:24px}
+.pheader{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.ptitle{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:800;color:var(--text1)}
+.reset-btn{background:none;border:1px solid var(--border2);color:var(--text3);border-radius:7px;font-size:.74rem;padding:5px 12px;cursor:pointer;transition:all .2s}
+.reset-btn:hover{border-color:var(--red);color:var(--red)}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.pstat{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.pstat .n{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700}
+.pstat .l{font-size:.68rem;color:var(--text4);margin-top:3px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pcourse{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.pctitle{font-family:'Fraunces',serif;font-size:.88rem;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between}
+.pbar-wrap{background:var(--border);border-radius:3px;height:5px;margin-bottom:13px;overflow:hidden}
+.pbar{height:100%;border-radius:3px;transition:width .6s}
+.pdots{display:flex;flex-wrap:wrap;gap:5px}
+.pdot{width:28px;height:28px;border-radius:7px;border:1px solid var(--border2);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:.63rem;color:var(--text4);cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace;font-weight:600}
+.pdot:hover{border-color:var(--orange2);color:var(--orange2);background:var(--orange3)}
+.pdot.done{background:var(--green);border-color:var(--green);color:#fff;font-weight:800}
+.qscores{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.qstitle{font-family:'Fraunces',serif;font-size:.88rem;font-weight:700;color:var(--text1);margin-bottom:10px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:.82rem}
+.srow:last-child{border:none}
+
+/* CODE */
+#code-panel{flex-direction:column;overflow:hidden}
+.ctoolbar{display:flex;align-items:center;gap:9px;padding:10px 16px;background:var(--white);border-bottom:1px solid var(--border);flex-shrink:0}
+.ctitle{font-family:'Fraunces',serif;font-size:.88rem;font-weight:700;color:var(--text1)}
+.run-btn{background:var(--green);color:#fff;border:none;border-radius:8px;font-family:'Fraunces',serif;font-weight:700;font-size:.8rem;padding:7px 16px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(45,122,79,.2)}
+.run-btn:hover{opacity:.9;transform:translateY(-1px)}.run-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.clr-btn{background:none;border:1px solid var(--border2);color:var(--text3);border-radius:7px;font-size:.76rem;padding:6px 12px;cursor:pointer;transition:all .2s}
+.clr-btn:hover{border-color:var(--red);color:var(--red)}
+.ex-btns{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+.exbtn{background:var(--bg2);border:1px solid var(--border);color:var(--text3);border-radius:6px;font-size:.7rem;padding:4px 10px;cursor:pointer;transition:all .15s}
+.exbtn:hover{border-color:var(--orange2);color:var(--orange2);background:var(--orange3)}
+.cstatus{font-size:.7rem;font-family:'JetBrains Mono',monospace}
+.cok{color:var(--green)}.crun{color:var(--orange2)}.cerr{color:var(--red)}
+.clayout{display:flex;flex:1;overflow:hidden}
+.ced-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border)}
+.plbl{font-size:.63rem;color:var(--text4);text-transform:uppercase;letter-spacing:1px;padding:6px 13px;background:var(--bg2);border-bottom:1px solid var(--border);font-weight:700}
+#code-editor{flex:1;background:var(--white);color:var(--text1);font-family:'JetBrains Mono',monospace;font-size:.85rem;padding:14px;border:none;outline:none;resize:none;line-height:1.65;tab-size:4}
+.cout-wrap{width:44%;display:flex;flex-direction:column;overflow:hidden}
+#code-output{flex:1;background:#fafafa;color:var(--text1);font-family:'JetBrains Mono',monospace;font-size:.82rem;padding:14px;overflow-y:auto;line-height:1.65;white-space:pre-wrap;border-left:none}
+.ok-out{color:var(--text1)}.err-out{color:var(--red)}.info-out{color:var(--text4);font-style:italic}
+
+/* TASK */
+#task-panel{flex-direction:column;overflow-y:auto;padding:24px}
+.theader{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.ttitle{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:800;color:var(--text1)}
+.add-btn{background:var(--orange2);color:#fff;border:none;border-radius:8px;font-family:'Fraunces',serif;font-weight:600;font-size:.8rem;padding:7px 15px;cursor:pointer;transition:all .2s}
+.add-btn:hover{background:var(--orange)}
+.tform{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.tform.open{display:block}
+.tform-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.tinput{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:7px;color:var(--text1);font-family:var(--font);font-size:.84rem;padding:8px 11px;outline:none}
+.tinput:focus{border-color:var(--orange2)}
+.tsave{background:var(--orange2);color:#fff;border:none;border-radius:7px;font-family:'Fraunces',serif;font-weight:600;font-size:.83rem;padding:8px 18px;cursor:pointer}
+.tcols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tcol{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:13px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.tcol-hd{font-family:'Fraunces',serif;font-size:.8rem;font-weight:700;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.tbadge{font-size:.62rem;padding:2px 7px;border-radius:20px;font-weight:700}
+.tb-todo{background:rgba(180,83,9,.1);color:#92400e}
+.tb-prog{background:rgba(30,111,165,.1);color:var(--blue)}
+.tb-done{background:rgba(45,122,79,.1);color:var(--green)}
+.tcard{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:11px;margin-bottom:7px;cursor:pointer;transition:all .2s;position:relative}
+.tcard:hover{border-color:var(--orange2);transform:translateX(2px)}
+.tc-title{font-size:.84rem;font-weight:600;color:var(--text1);margin-bottom:3px}
+.tc-sub{font-size:.7rem;color:var(--text3)}
+.tc-due{font-size:.68rem;color:var(--orange2);margin-top:4px;font-family:'JetBrains Mono',monospace;font-weight:600}
+.tc-del{position:absolute;top:7px;right:7px;background:none;border:none;color:var(--text4);cursor:pointer;font-size:.76rem;opacity:0;transition:all .2s}
+.tcard:hover .tc-del{opacity:1;color:var(--red)}
+.ai-sug-btn{width:100%;background:var(--bg2);border:1px dashed var(--border2);color:var(--text3);border-radius:7px;font-size:.75rem;padding:8px;cursor:pointer;transition:all .2s;margin-top:7px}
+.ai-sug-btn:hover{border-color:var(--orange2);color:var(--orange2);background:var(--orange3)}
+
+@media(max-width:700px){#sidebar{display:none}.bwrap{max-width:92%}}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="brand">
+    <div class="brand-icon">&#129504;</div>
+    <div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="brand-name">AXIOM</div>
+        <span class="brand-badge">AI AGENT</span>
+      </div>
+      <div class="brand-sub">Adaptive eXpert Intelligence for Optimized Mentoring &middot; IILM University, Gurugram &middot; <span style="color:var(--orange2);font-weight:600">Developed by Dr. Amar Shukla</span></div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="ntab tc on" onclick="switchTab('chat')">&#128172; Chat</button>
+    <button class="ntab tq" onclick="switchTab('quiz')">&#127981; Quiz</button>
+    <button class="ntab tf" onclick="switchTab('flash')">&#9889; Flashcards</button>
+    <button class="ntab tp" onclick="switchTab('progress')">&#128200; Progress</button>
+    <button class="ntab tcode" onclick="switchTab('code')">&#9654; Run Code</button>
+    <button class="ntab ttask" onclick="switchTab('task')">&#128203; Tasks</button>
+    <button class="ntab tacad" onclick="switchTab('acad')">&#127979; Academic</button>
+  </div>
+
+  <div class="mode-strip">
+    <button class="mpill on" id="bdsa" onclick="setMode('DSA')">DSA</button>
+    <button class="mpill" id="bdl" onclick="setMode('DL')">Deep Learning</button>
+  </div>
+
+  <div class="tb-right">
+    <div class="live-badge"><div class="live-dot"></div><span>AXIOM Online</span></div>
+    <button class="ib voice-btn" id="voicebtn" onclick="toggleVoice()" title="Voice Input">&#127908;</button>
+    <button class="ib" onclick="clearChat()" title="Clear Chat">&#128465;</button>
+  </div>
+</div>
+
+<div id="layout">
+  <div id="sidebar">
+    <div class="sb-head"><div class="sb-lbl" id="sbl">DSA Sessions</div></div>
+    <div class="slist" id="slist"></div>
+    <div class="sb-div"></div>
+    <div class="qwrap">
+      <div class="sb-lbl" style="margin-bottom:7px">Quick Actions</div>
+      <div id="qlist"></div>
+    </div>
+    <div class="iilm-wrap">
+      <div class="iilm-box">
+        <div class="iilm-name">IILM UNIVERSITY</div>
+        <div class="iilm-dept">School of Computer Science<br>&amp; Engineering &middot; Gurugram</div><div style="margin-top:7px;font-size:.62rem;color:var(--orange2);font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:.3px">Dr. Amar Shukla</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+
+    <!-- CHAT PANEL -->
+    <div id="chat-panel" class="panel active" style="flex-direction:column">
+      <div id="pdf-bar" class="pdf-bar" style="display:none">
+        <span>&#128196;</span><span id="pdf-name-lbl">PDF loaded</span>
+        <button onclick="clearPDF()">Remove</button>
+      </div>
+      <div id="welcome">
+        <div class="w-icon">&#129504;</div>
+        <div class="w-title">AXIOM</div>
+        <div class="w-sub">Your adaptive AI mentor for DSA &amp; Deep Learning.<br>Ask anything, upload PDFs, take quizzes, track progress.</div>
+        <div class="w-iilm">School of CSE &amp; Engineering &middot; IILM University Gurugram</div>
+        <div class="chips" id="chiprow"></div>
+      </div>
+      <div id="chat" style="flex-direction:column"></div>
+      <div id="iarea">
+        <div class="irow">
+          <div class="input-wrap">
+            <textarea id="minput" placeholder="Ask AXIOM anything... or upload a PDF to ask about it" rows="1" onkeydown="handleKey(event)" oninput="resizeInput(this)"></textarea>
+            <label class="upload-btn" title="Upload PDF">&#128196;
+              <input type="file" accept=".pdf" style="display:none" onchange="uploadPDF(this)">
+            </label>
+          </div>
+          <button id="sendbtn" onclick="send()">&#10148;</button>
+        </div>
+        <div class="hint"><b>Enter</b> to send &nbsp;&middot;&nbsp; <b>Shift+Enter</b> new line &nbsp;&middot;&nbsp; <b>&#127908;</b> voice &nbsp;&middot;&nbsp; <b>&#128196;</b> PDF upload</div>
+      </div>
+    </div>
+
+    <!-- QUIZ PANEL -->
+    <div id="quiz-panel" class="panel" style="flex-direction:column;padding:24px;overflow-y:auto">
+      <div class="q-header">
+        <div class="q-title">&#127981; Interactive Quiz</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span id="qbadge" style="background:rgba(108,58,158,.1);border:1px solid rgba(108,58,158,.2);color:#6c3a9e;font-size:.72rem;padding:4px 11px;border-radius:20px;font-weight:600">Setup</span>
+          <div class="timer" id="timer">--:--</div>
+        </div>
+      </div>
+      <div id="quiz-content">
+        <div class="quiz-setup">
+          <h2>Configure Your Quiz</h2>
+          <div class="sg">
+            <div class="sf"><label>Topic</label>
+              <select id="qtopic">
+                <option>Arrays and Strings</option><option>Linked Lists</option><option>Stacks and Queues</option>
+                <option>Binary Search</option><option>Dynamic Programming</option><option>Graph Algorithms</option>
+                <option>Sorting Algorithms</option><option>Trees and BST</option><option>Heaps</option>
+                <option>CNN Architecture</option><option>Backpropagation</option><option>Transformers</option>
+                <option>LSTM and GRU</option><option>Transfer Learning</option>
+              </select>
+            </div>
+            <div class="sf"><label>Course</label>
+              <select id="qcourse"><option>DSA</option><option>Deep Learning</option></select>
+            </div>
+            <div class="sf"><label>Questions</label>
+              <input type="number" id="qcount" value="5" min="3" max="15">
+            </div>
+            <div class="sf"><label>Difficulty</label>
+              <select id="qdiff"><option>easy</option><option selected>medium</option><option>hard</option></select>
+            </div>
+          </div>
+          <button class="start-btn" onclick="startQuiz()">Generate &amp; Start Quiz &#128640;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLASHCARD PANEL -->
+    <div id="flash-panel" class="panel" style="flex-direction:column;overflow-y:auto;align-items:center;padding:24px">
+      <div class="flash-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div style="font-family:'Fraunces',serif;font-size:1.2rem;font-weight:800;color:var(--text1)">&#9889; Flashcards</div>
+          <span id="fcbadge" style="font-size:.74rem;color:var(--text4)"></span>
+        </div>
+        <div id="flash-content">
+          <div class="fsetup">
+            <h2>Generate Flashcards</h2>
+            <div class="field"><label>Topic</label><input type="text" id="ftopic" placeholder="e.g. Binary Trees, CNN, Attention Mechanism"></div>
+            <div class="field"><label>Number of Cards</label><input type="number" id="fcount" value="8" min="4" max="20"></div>
+            <button class="gen-btn" onclick="genFlash()">Generate Flashcards &#9889;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS PANEL -->
+    <div id="progress-panel" class="panel" style="flex-direction:column">
+      <div style="padding:24px;overflow-y:auto;flex:1">
+        <div class="pheader">
+          <div class="ptitle">&#128200; My Progress</div>
+          <button class="reset-btn" onclick="resetProg()">Reset All</button>
+        </div>
+        <div class="pstats" id="pstats"></div>
+        <div class="pgrid">
+          <div class="pcourse">
+            <div class="pctitle"><span style="color:var(--orange2)">Data Structures &amp; Algorithms</span><span id="dsapct" style="font-size:.74rem;color:var(--text4)">0%</span></div>
+            <div class="pbar-wrap"><div class="pbar" id="dsabar" style="width:0%;background:var(--orange2)"></div></div>
+            <div class="pdots" id="dsadots"></div>
+          </div>
+          <div class="pcourse">
+            <div class="pctitle"><span style="color:#6c3a9e">Deep Learning</span><span id="dlpct" style="font-size:.74rem;color:var(--text4)">0%</span></div>
+            <div class="pbar-wrap"><div class="pbar" id="dlbar" style="width:0%;background:#6c3a9e"></div></div>
+            <div class="pdots" id="dldots"></div>
+          </div>
+        </div>
+        <div class="qscores">
+          <div class="qstitle">Quiz History</div>
+          <div id="qhist"><div style="font-size:.82rem;color:var(--text4)">No quizzes taken yet.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CODE PANEL -->
+    <div id="code-panel" class="panel" style="flex-direction:column">
+      <div class="ctoolbar">
+        <span class="ctitle">&#9654; Python Sandbox</span>
+        <button class="run-btn" id="runbtn" onclick="runCode()">&#9654; Run</button>
+        <button class="clr-btn" onclick="clrCode()">Clear</button>
+        <div class="ex-btns" id="exbtns"></div>
+        <span class="cstatus cok" id="cstatus">Ready</span>
+      </div>
+      <div class="clayout">
+        <div class="ced-wrap">
+          <div class="plbl">Python Editor</div>
+          <textarea id="code-editor" spellcheck="false" placeholder="# Write Python code here and click Run..."></textarea>
+        </div>
+        <div class="cout-wrap">
+          <div class="plbl" style="display:flex;justify-content:space-between">
+            <span>Output</span>
+            <button class="clr-btn" style="font-size:.62rem;padding:1px 7px" onclick="document.getElementById('code-output').textContent='';document.getElementById('code-output').className='info-out'">Clear</button>
+          </div>
+          <div id="code-output" class="info-out">Press Run to execute code...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASK PANEL -->
+    <div id="task-panel" class="panel" style="flex-direction:column;overflow-y:auto;padding:24px">
+      <div class="theader">
+        <div class="ttitle">&#128203; Task Manager</div>
+        <button class="add-btn" onclick="toggleForm()">+ Add Task</button>
+      </div>
+      <div class="tform" id="tform">
+        <div class="tform-grid">
+          <input class="tinput" id="ttitle" placeholder="Task title...">
+          <select class="tinput" id="tsubj"><option>DSA</option><option>Deep Learning</option><option>Assignment</option><option>Exam Prep</option><option>Project</option></select>
+        </div>
+        <div class="tform-grid">
+          <input class="tinput" id="tdue" type="date">
+          <select class="tinput" id="tpri"><option>Low</option><option selected>Medium</option><option>High</option></select>
+        </div>
+        <button class="tsave" onclick="addTask()">Save Task</button>
+      </div>
+      <div class="tcols">
+        <div class="tcol">
+          <div class="tcol-hd" style="color:#92400e">&#9900; To Do <span class="tbadge tb-todo" id="cnt-todo">0</span></div>
+          <div id="tasks-todo"></div>
+          <button class="ai-sug-btn" onclick="aiSug()">&#129504; AI Suggest Tasks</button>
+        </div>
+        <div class="tcol">
+          <div class="tcol-hd" style="color:var(--blue)">&#9654; In Progress <span class="tbadge tb-prog" id="cnt-prog">0</span></div>
+          <div id="tasks-prog"></div>
+        </div>
+        <div class="tcol">
+          <div class="tcol-hd" style="color:var(--green)">&#10003; Done <span class="tbadge tb-done" id="cnt-done">0</span></div>
+          <div id="tasks-done"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <div id="acad-panel" class="panel" style="flex-direction:column;overflow-y:auto">
+      <div style="padding:22px;flex:1;overflow-y:auto">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+          <div>
+            <div style="font-family:'Fraunces',serif;font-size:1.2rem;font-weight:800;color:var(--text1)">&#127979; Academic Delivery &amp; Assessment Agent</div>
+            <div style="font-size:.75rem;color:var(--text3);margin-top:2px">At-risk detection &bull; Question bank &bull; AI grading &bull; Predictive analytics</div>
+          </div>
+        </div>
+        <div id="acad-stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px"></div>
+        <div id="at-risk-banner" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 18px;margin-bottom:16px">
+          <div style="font-family:'Fraunces',serif;font-size:.9rem;font-weight:700;color:#991b1b">&#9888; At-Risk Student Detected</div>
+          <div style="font-size:.82rem;color:#b91c1c;margin-top:3px">Average score below 50%. Immediate intervention recommended.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+          <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.05)">
+            <div style="font-family:'Fraunces',serif;font-size:.9rem;font-weight:700;color:var(--text1);margin-bottom:12px">&#128196; Question Bank Generator</div>
+            <div style="margin-bottom:9px">
+              <div style="font-size:.67rem;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Topic</div>
+              <input id="qb-topic" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:7px;color:var(--text1);font-family:var(--font);font-size:.84rem;padding:7px 10px;outline:none" placeholder="e.g. Binary Search, CNN">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px">
+              <div>
+                <div style="font-size:.67rem;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Count</div>
+                <input id="qb-count" type="number" value="8" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:7px;color:var(--text1);font-family:var(--font);font-size:.84rem;padding:7px 10px;outline:none">
+              </div>
+              <div>
+                <div style="font-size:.67rem;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Type</div>
+                <select id="qb-type" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:7px;color:var(--text1);font-family:var(--font);font-size:.84rem;padding:7px 10px;outline:none">
+                  <option value="all">All Types</option><option value="mcq">MCQ Only</option><option value="short">Short Answer</option><option value="code">Coding Only</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="genQuestionBank()" style="width:100%;background:#065f46;color:#fff;border:none;border-radius:8px;font-family:'Fraunces',serif;font-weight:700;font-size:.84rem;padding:9px;cursor:pointer">Generate Question Bank</button>
+            <div id="qb-result" style="margin-top:10px;font-size:.82rem"></div>
+          </div>
+          <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.05)">
+            <div style="font-family:'Fraunces',serif;font-size:.9rem;font-weight:700;color:var(--text1);margin-bottom:12px">&#127898; AI Answer Evaluator</div>
+            <div style="margin-bottom:7px">
+              <div style="font-size:.67rem;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Question</div>
+              <textarea id="ev-question" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:7px;color:var(--text1);font-family:var(--font);font-size:.82rem;padding:7px 10px;outline:none;resize:none;height:58px" placeholder="Exam question here..."></textarea>
+            </div>
+            <div style="margin-bottom:7px">
+              <div style="font-size:.67rem;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Student Answer</div>
+              <textarea id="ev-answer" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:7px;color:var(--text1);font-family:var(--font);font-size:.82rem;padding:7px 10px;outline:none;resize:none;height:58px" placeholder="Student answer here..."></textarea>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px">
+              <div><div style="font-size:.67rem;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Max Marks</div><input id="ev-marks" type="number" value="10" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:7px;color:var(--text1);font-family:var(--font);font-size:.84rem;padding:7px 10px;outline:none"></div>
+              <div style="display:flex;align-items:flex-end"><button onclick="evaluateAnswer()" style="width:100%;background:#1e40af;color:#fff;border:none;border-radius:8px;font-family:'Fraunces',serif;font-weight:700;font-size:.82rem;padding:8px;cursor:pointer">Evaluate &#10003;</button></div>
+            </div>
+            <div id="ev-result" style="font-size:.82rem"></div>
+          </div>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.05)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="font-family:'Fraunces',serif;font-size:.9rem;font-weight:700;color:var(--text1)">&#128200; Predictive Analytics Dashboard</div>
+            <button onclick="runAnalytics()" style="background:var(--orange2);color:#fff;border:none;border-radius:7px;font-family:'Fraunces',serif;font-weight:600;font-size:.76rem;padding:5px 13px;cursor:pointer">Analyze</button>
+          </div>
+          <div id="analytics-result" style="font-size:.83rem;color:var(--text3);min-height:60px">Click Analyze to generate AI-powered performance insights.</div>
+          <div id="perf-chart" style="margin-top:12px;display:none">
+            <div style="font-size:.7rem;font-weight:700;color:var(--text4);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Quiz Score Trend</div>
+            <div id="chart-bars" style="display:flex;gap:5px;align-items:flex-end;height:72px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var MODE='DSA',HIST=[],BUSY=false,PDF_TEXT='',PDF_NAME='';
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
+var TASKS=[];
+
+var DSA_S=['Complexity Analysis and Big-O','Arrays and Strings','Linked Lists','Stacks and Queues','Recursion and Backtracking','Binary Search','Hashing and Hash Tables','Trees and BST','Heaps and Priority Queue','Tries','Graphs BFS and DFS','Dijkstra and MST','Dynamic Programming I','Dynamic Programming II','Greedy Algorithms','Divide and Conquer','Sorting Algorithms','Searching Algorithms','String Algorithms','Interview Prep'];
+var DL_S=['Intro to AI ML DL','Perceptron and Activations','MLP and Backpropagation','Optimization SGD Adam','Regularization Techniques','CNN Architecture','CNN Advanced ResNet VGG','Transfer Learning','Object Detection YOLO','Image Segmentation','RNN and Sequence Models','LSTM and GRU','Attention Mechanism','Transformers','BERT and GPT','Autoencoders and VAE','GANs','Diffusion Models','Reinforcement Learning','Deployment and Production'];
+var DSA_Q=['Generate 4-week DSA study plan','Top 10 DSA interview questions','Complexity analysis explained','BST all operations with code','Quick sort vs Merge sort'];
+var DL_Q=['Generate 4-week DL study plan','Top 10 DL interview questions','Vanishing gradient explained','CNN vs RNN differences','Self-Attention from scratch'];
+var DSA_C=['Session 13: DP complete content','Explain Binary Trees with code','5 MCQs on Graph algorithms','Sorting complexity table'];
+var DL_C=['Session 6: CNN complete content','Explain Backpropagation step by step','5 MCQs on Transformers','LSTM vs GRU comparison'];
+
+function getP(){try{return JSON.parse(localStorage.getItem('axiom_p')||'{"dsa":[],"dl":[],"scores":[]}')}catch(e){return{dsa:[],dl:[],scores:[]}}}
+function saveP(p){try{localStorage.setItem('axiom_p',JSON.stringify(p))}catch(e){}}
+function markDone(mode,idx){var p=getP();var k=mode==='DSA'?'dsa':'dl';if(!p[k])p[k]=[];if(p[k].indexOf(idx)<0)p[k].push(idx);saveP(p);renderSidebar();renderProgress()}
+function resetProg(){if(!confirm('Reset all progress?'))return;saveP({dsa:[],dl:[],scores:[]});renderSidebar();renderProgress()}
+
+function switchTab(t){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});document.querySelectorAll('.ntab').forEach(function(b){b.classList.remove('on')});document.getElementById(t+'-panel').classList.add('active');var btn=document.querySelector('.ntab.t'+t);if(btn)btn.classList.add('on');if(t==='progress')renderProgress()}
+function setMode(m){MODE=m;document.getElementById('bdsa').className=m==='DSA'?'mpill on':'mpill';document.getElementById('bdl').className=m==='DL'?'mpill on':'mpill';document.getElementById('sbl').textContent=m==='DSA'?'DSA Sessions':'Deep Learning Sessions';renderSidebar()}
+
+function renderSidebar(){
+  var ss=MODE==='DSA'?DSA_S:DL_S,qq=MODE==='DSA'?DSA_Q:DL_Q,cc=MODE==='DSA'?DSA_C:DL_C;
+  var prog=getP(),done=MODE==='DSA'?(prog.dsa||[]):(prog.dl||[]);
+  var sl=document.getElementById('slist');sl.innerHTML='';
+  ss.forEach(function(t,i){var el=document.createElement('div');el.className='sitem'+(done.indexOf(i)>-1?' done':'');el.innerHTML='<span class="snum">S'+(i<9?'0':'')+(i+1)+'</span><span class="stitle">'+t+'</span>'+(done.indexOf(i)>-1?'<span style="margin-left:auto;color:var(--green);font-size:.8rem">&#10003;</span>':'');el.onclick=(function(ti,n){return function(){switchTab('chat');sendText('Give me complete content for '+MODE+' Session '+n+': '+ti+'. Include: Learning Objectives, Key Concepts, Python code with inline comments, and 3 Practice Problems.')}})(t,i+1);sl.appendChild(el)});
+  var ql=document.getElementById('qlist');ql.innerHTML='';qq.forEach(function(q){var b=document.createElement('button');b.className='qbtn';b.textContent=q;b.onclick=function(){switchTab('chat');sendText(q)};ql.appendChild(b)});
+  var cr=document.getElementById('chiprow');cr.innerHTML='';cc.forEach(function(c){var d=document.createElement('div');d.className='chip';d.textContent=c;d.onclick=function(){switchTab('chat');sendText(c)};cr.appendChild(d)});
+}
+
+function toggleVoice(){if(!SR){alert('Voice not supported. Use Chrome.');return}if(listening){if(rec)rec.stop();setVI(false);return}rec=new SR();rec.continuous=false;rec.interimResults=false;rec.lang='en-US';rec.onresult=function(e){document.getElementById('minput').value=e.results[0][0].transcript;setVI(false);send()};rec.onerror=function(){setVI(false)};rec.onend=function(){setVI(false)};rec.start();setVI(true)}
+function setVI(on){listening=on;var b=document.getElementById('voicebtn');b.classList.toggle('on',on);b.title=on?'Listening... click to stop':'Voice Input'}
+
+function uploadPDF(input){var file=input.files[0];if(!file)return;var fr=new FileReader();fr.onload=function(e){fetch('/extract-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:e.target.result.split(',')[1]})}).then(function(r){return r.json()}).then(function(d){PDF_TEXT=d.text||'';PDF_NAME=file.name;document.getElementById('pdf-bar').style.display='flex';document.getElementById('pdf-name-lbl').textContent=PDF_NAME+' ('+Math.round(PDF_TEXT.length/100)/10+'k chars)';document.getElementById('minput').placeholder='Ask anything about "'+PDF_NAME+'"...'}).catch(function(e){alert('PDF error: '+e.message)})};fr.readAsDataURL(file);input.value=''}
+function clearPDF(){PDF_TEXT='';PDF_NAME='';document.getElementById('pdf-bar').style.display='none';document.getElementById('minput').placeholder='Ask AXIOM anything...'}
+
+function clearChat(){HIST=[];document.getElementById('chat').innerHTML='';document.getElementById('chat').style.display='none';document.getElementById('welcome').classList.remove('hidden')}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}
+function resizeInput(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,130)+'px'}
+function sendText(txt){document.getElementById('minput').value=txt;send()}
+
+function send(){if(BUSY)return;var inp=document.getElementById('minput'),txt=inp.value.trim();if(!txt)return;inp.value='';inp.style.height='auto';document.getElementById('welcome').classList.add('hidden');var chat=document.getElementById('chat');chat.style.display='flex';chat.style.flexDirection='column';addMsg('user',txt);var content='[Mode:'+MODE+']\n'+txt;if(PDF_TEXT)content+='\n\n[PDF: "'+PDF_NAME+'"]\n'+PDF_TEXT.substring(0,4000);HIST.push({role:'user',content:content});BUSY=true;document.getElementById('sendbtn').disabled=true;showTyping();fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:HIST})}).then(function(r){return r.json().then(function(d){hideTyping();if(r.ok){addMsg('bot',d.reply,d.tool_used);HIST.push({role:'assistant',content:d.reply});var m=txt.match(/session\s*(\d+)/i);if(m)markDone(MODE,parseInt(m[1])-1)}else{addMsg('bot','Error: '+(d.error||'Something went wrong'));HIST.pop()}})}).catch(function(e){hideTyping();addMsg('bot','Connection error: '+e.message);HIST.pop()}).finally(function(){BUSY=false;document.getElementById('sendbtn').disabled=false;inp.focus()})}
+
+function addMsg(role,text,toolUsed){var chat=document.getElementById('chat'),t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(role==='bot'&&toolUsed){var pill=document.createElement('div');pill.className='tool-pill';pill.innerHTML='<div class="tool-dot"></div>AXIOM used: '+toolUsed.replace(/_/g,' ');chat.appendChild(pill)}var row=document.createElement('div');row.className='mrow '+role;if(role==='user'){row.innerHTML='<div class="bwrap"><div class="bub user">'+escH(text)+'</div><div class="mtime">'+t+'</div></div><div class="av user">YOU</div>'}else{marked.setOptions({breaks:true,gfm:true});var av=document.createElement('div');av.className='av bot';av.textContent=String.fromCodePoint(129302);var bw=document.createElement('div');bw.className='bwrap';var bub=document.createElement('div');bub.className='bub bot';bub.innerHTML=marked.parse(text);bub.querySelectorAll('pre code').forEach(function(b){hljs.highlightElement(b);var pre=b.parentElement,m=b.className.match(/language-(\w+)/),lang=m?m[1]:'code';var hdr=document.createElement('div');hdr.className='code-hdr';var ll=document.createElement('span');ll.className='lang-lbl';ll.textContent=lang;var cb=document.createElement('button');cb.className='copybtn';cb.textContent='Copy';cb.onclick=function(){navigator.clipboard.writeText(pre.querySelector('code').innerText).then(function(){cb.textContent='Copied!';cb.classList.add('ok');setTimeout(function(){cb.textContent='Copy';cb.classList.remove('ok')},2000)})};hdr.appendChild(ll);hdr.appendChild(cb);if(lang==='python'){var rb=document.createElement('button');rb.className='runbtn';rb.textContent='Run';rb.onclick=function(){document.getElementById('code-editor').value=pre.querySelector('code').innerText;switchTab('code');setTimeout(runCode,300)};hdr.appendChild(rb)}pre.insertBefore(hdr,pre.firstChild)});var mt=document.createElement('div');mt.className='mtime';mt.textContent='AXIOM \u00b7 '+t;bw.appendChild(bub);bw.appendChild(mt);row.appendChild(av);row.appendChild(bw)}chat.appendChild(row);chat.scrollTop=chat.scrollHeight}
+
+function showTyping(){var chat=document.getElementById('chat'),row=document.createElement('div');row.className='trow';row.id='typing';row.innerHTML='<div class="av bot">&#129302;</div><div class="tbub"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>';chat.appendChild(row);chat.scrollTop=chat.scrollHeight}
+function hideTyping(){var e=document.getElementById('typing');if(e)e.remove()}
+
+var QD={qs:[],cur:0,ans:[],timer:null,secs:0};
+function startQuiz(){var topic=document.getElementById('qtopic').value,count=parseInt(document.getElementById('qcount').value)||5,diff=document.getElementById('qdiff').value,course=document.getElementById('qcourse').value;document.getElementById('quiz-content').innerHTML='<div style="text-align:center;padding:50px;color:var(--text3)">Generating '+count+' '+diff+' questions on '+topic+'...</div>';document.getElementById('qbadge').textContent='Loading...';fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'Generate exactly '+count+' '+diff+'-level MCQ on "'+topic+'" for '+course+'.\nFormat EXACTLY (||| between each):\nQUESTION: [text]\nA: [opt]\nB: [opt]\nC: [opt]\nD: [opt]\nANSWER: [letter]\nEXPLANATION: [brief]\n|||'}]})}).then(function(r){return r.json()}).then(function(d){var qs=parseQ(d.reply||'',count);if(!qs.length){document.getElementById('quiz-content').innerHTML='<div style="color:var(--red);text-align:center;padding:40px">Parse error. Try again.</div>';return}QD.qs=qs;QD.cur=0;QD.ans=new Array(qs.length).fill(null);QD.secs=qs.length*35;startTimer();renderQ()}).catch(function(e){document.getElementById('quiz-content').innerHTML='<div style="color:var(--red)">Error: '+e.message+'</div>'})}
+function parseQ(text,count){var qs=[];text.split('|||').forEach(function(b){b=b.trim();if(!b)return;var qm=b.match(/QUESTION:\s*(.+?)(?:\n|$)/),am=b.match(/^A:\s*(.+?)(?:\n|$)/m),bm=b.match(/^B:\s*(.+?)(?:\n|$)/m),cm=b.match(/^C:\s*(.+?)(?:\n|$)/m),dm=b.match(/^D:\s*(.+?)(?:\n|$)/m),anm=b.match(/ANSWER:\s*([ABCD])/),exm=b.match(/EXPLANATION:\s*(.+?)(?:\n|$)/);if(qm&&am&&bm&&cm&&dm&&anm)qs.push({q:qm[1].trim(),opts:[am[1].trim(),bm[1].trim(),cm[1].trim(),dm[1].trim()],ans:anm[1].trim(),exp:exm?exm[1].trim():''})});return qs.slice(0,count)}
+function startTimer(){if(QD.timer)clearInterval(QD.timer);QD.timer=setInterval(function(){QD.secs--;var m=Math.floor(QD.secs/60),s=QD.secs%60,td=document.getElementById('timer');td.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;if(QD.secs<=30)td.classList.add('urgent');if(QD.secs<=0){clearInterval(QD.timer);showQR()}},1000)}
+function renderQ(){var i=QD.cur,total=QD.qs.length,q=QD.qs[i],answered=QD.ans[i];document.getElementById('qbadge').textContent=(i+1)+' / '+total;var html='<div class="q-card"><div class="qnum">Question '+(i+1)+' of '+total+'</div><div class="qtext">'+q.q+'</div><div class="qopts">';var L=['A','B','C','D'];q.opts.forEach(function(opt,j){var cls='qopt';if(answered!==null){if(j===answered)cls+=L[j]===q.ans?' ok':' bad';if(L[j]===q.ans)cls+=' ok'}html+='<div class="'+cls+'" '+(answered===null?'onclick="selQ('+j+')"':'')+' ><div class="opt-l">'+L[j]+'</div>'+opt+'</div>'});html+='</div>';if(answered!==null&&q.exp)html+='<div style="margin-top:13px;padding:11px 13px;background:var(--bg2);border-radius:8px;font-size:.83rem;color:var(--text3)"><span style="color:var(--orange2);font-weight:600">Explanation: </span>'+q.exp+'</div>';html+='<div class="qnav"><button class="qnav-btn" onclick="prevQ()" '+(i===0?'disabled':'')+'>&#8592; Prev</button><div class="qpbar"><div class="qpfill" style="width:'+((i+1)/total*100)+'%"></div></div>';html+=i<total-1?'<button class="qnav-btn pri" onclick="nextQ()">Next &#8594;</button>':'<button class="qnav-btn pri" onclick="showQR()">Finish &#10003;</button>';html+='</div></div>';document.getElementById('quiz-content').innerHTML=html}
+function selQ(j){QD.ans[QD.cur]=j;renderQ()}function nextQ(){if(QD.cur<QD.qs.length-1){QD.cur++;renderQ()}}function prevQ(){if(QD.cur>0){QD.cur--;renderQ()}}
+function showQR(){if(QD.timer)clearInterval(QD.timer);var correct=0;QD.qs.forEach(function(q,i){var a=QD.ans[i];if(a!==null&&['A','B','C','D'][a]===q.ans)correct++});var total=QD.qs.length,pct=Math.round(correct/total*100);var col=pct>=80?'var(--green)':pct>=50?'var(--orange2)':'var(--red)';var p=getP();if(!p.scores)p.scores=[];p.scores.unshift({topic:document.getElementById('qtopic').value,score:correct,total:total,pct:pct,date:new Date().toLocaleDateString()});p.scores=p.scores.slice(0,10);saveP(p);document.getElementById('quiz-content').innerHTML='<div class="qresult"><div style="font-size:2rem">&#127881;</div><div class="rscore" style="color:'+col+'">'+pct+'%</div><div style="font-size:.88rem;color:var(--text3);margin-bottom:16px">'+(pct>=80?'Excellent!':pct>=50?'Good effort!':'Keep practicing!')+' '+correct+' of '+total+' correct.</div><div class="rgrid"><div class="rstat"><div class="n" style="color:var(--green)">'+correct+'</div><div class="l">Correct</div></div><div class="rstat"><div class="n" style="color:var(--red)">'+(total-correct)+'</div><div class="l">Wrong</div></div></div><button onclick="location.reload()" style="background:var(--orange2);color:#fff;border:none;border-radius:9px;font-family:Syne,sans-serif;font-weight:700;font-size:.85rem;padding:10px 22px;cursor:pointer">Take Another Quiz</button></div>';document.getElementById('qbadge').textContent='Done';document.getElementById('timer').textContent='--:--'}
+
+var FD={cards:[],cur:0,known:[],unknown:[]};
+function genFlash(){var topic=document.getElementById('ftopic').value.trim(),count=parseInt(document.getElementById('fcount').value)||8;if(!topic){alert('Enter a topic');return}document.getElementById('flash-content').innerHTML='<div style="text-align:center;padding:40px;color:var(--text3)">Generating flashcards on '+topic+'...</div>';fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'Generate exactly '+count+' flashcards about "'+topic+'".\nFormat EXACTLY (||| between each):\nTERM: [short term]\nDEF: [clear 1-3 sentence explanation]\n|||'}]})}).then(function(r){return r.json()}).then(function(d){var cards=parseFlash(d.reply||'');if(!cards.length){document.getElementById('flash-content').innerHTML='<div style="color:var(--red)">Parse error. Try again.</div>';return}FD.cards=cards;FD.cur=0;FD.known=[];FD.unknown=[];renderFlash()}).catch(function(e){document.getElementById('flash-content').innerHTML='<div style="color:var(--red)">Error: '+e.message+'</div>'})}
+function parseFlash(text){var c=[];text.split('|||').forEach(function(b){b=b.trim();var tm=b.match(/TERM:\s*(.+?)(?:\n|$)/),dm=b.match(/DEF:\s*([\s\S]+?)$/);if(tm&&dm)c.push({term:tm[1].trim(),def:dm[1].trim()})});return c}
+function renderFlash(){var total=FD.cards.length,i=FD.cur;if(i>=total){showFlashR();return}var card=FD.cards[i];document.getElementById('fcbadge').textContent=(i+1)+' / '+total;document.getElementById('flash-content').innerHTML='<div class="fcard" id="fcard" onclick="flipF()"><div class="flbl">TERM</div><div class="fterm">'+card.term+'</div><div class="fdef">'+card.def+'</div><div class="fhint">Click to flip</div></div><div class="fnav"><button class="fb dk" onclick="mF(false)">&#10008; Don\'t Know</button><span class="fcnt">K:'+FD.known.length+' U:'+FD.unknown.length+'</span><button class="fb know" onclick="mF(true)">&#10004; Know It</button></div>'}
+function flipF(){var c=document.getElementById('fcard');if(c)c.classList.toggle('flip')}function mF(k){if(k)FD.known.push(FD.cur);else FD.unknown.push(FD.cur);FD.cur++;renderFlash()}
+function showFlashR(){var total=FD.cards.length,k=FD.known.length,pct=Math.round(k/total*100);var html='<div style="text-align:center;padding:28px"><div style="font-size:2rem">&#9889;</div><div style="font-family:Syne,sans-serif;font-size:1.4rem;font-weight:800;color:'+(pct>=70?'var(--green)':'var(--orange2)')+'">'+pct+'% Known</div><div style="font-size:.86rem;color:var(--text3);margin:7px 0 18px">You knew '+k+' of '+total+' cards</div>';if(FD.unknown.length){html+='<div style="font-weight:600;font-size:.85rem;color:var(--text1);margin-bottom:10px">Review ('+FD.unknown.length+' cards):</div>';FD.unknown.forEach(function(idx){html+='<div style="background:var(--bg2);border:1px solid rgba(192,57,43,.2);border-radius:9px;padding:11px;margin-bottom:6px;text-align:left"><div style="font-size:.72rem;color:var(--red);margin-bottom:3px;font-weight:600">Review needed</div><div style="font-size:.88rem;font-weight:700;color:var(--text1)">'+FD.cards[idx].term+'</div><div style="font-size:.8rem;color:var(--text2);margin-top:4px">'+FD.cards[idx].def+'</div></div>'})}html+='<button onclick="FD.cur=0;FD.known=[];FD.unknown=[];renderFlash()" style="background:var(--orange2);color:#fff;border:none;border-radius:8px;font-family:Syne,sans-serif;font-weight:700;padding:9px 20px;cursor:pointer;margin-top:10px">&#8635; Restart</button></div>';document.getElementById('flash-content').innerHTML=html}
+
+function renderProgress(){var p=getP(),dd=(p.dsa||[]).length,dl=(p.dl||[]).length,total=40,all=dd+dl;document.getElementById('pstats').innerHTML='<div class="pstat"><div class="n" style="color:var(--orange2)">'+all+'</div><div class="l">Sessions Done</div></div><div class="pstat"><div class="n" style="color:var(--green)">'+Math.round(all/total*100)+'%</div><div class="l">Overall Progress</div></div><div class="pstat"><div class="n" style="color:#6c3a9e">'+(p.scores||[]).length+'</div><div class="l">Quizzes Taken</div></div><div class="pstat"><div class="n" style="color:var(--text3)">'+(total-all)+'</div><div class="l">Remaining</div></div>';document.getElementById('dsapct').textContent=Math.round(dd/20*100)+'%';document.getElementById('dlpct').textContent=Math.round(dl/20*100)+'%';document.getElementById('dsabar').style.width=(dd/20*100)+'%';document.getElementById('dlbar').style.width=(dl/20*100)+'%';function bD(id,doneList,count,mode){var el=document.getElementById(id);el.innerHTML='';for(var i=0;i<count;i++){var d=document.createElement('div');d.className='pdot'+(doneList.indexOf(i)>-1?' done':'');d.textContent=i+1;d.title='Session '+(i+1);d.onclick=(function(idx,m){return function(){markDone(m,idx)}})(i,mode);el.appendChild(d)}}bD('dsadots',p.dsa||[],20,'DSA');bD('dldots',p.dl||[],20,'DL');var sc=p.scores||[];document.getElementById('qhist').innerHTML=sc.length?sc.map(function(s){var col=s.pct>=80?'var(--green)':s.pct>=50?'var(--orange2)':'var(--red)';return'<div class="srow"><span style="color:var(--text2);font-weight:500">'+s.topic+'</span><span style="color:var(--text4);font-size:.7rem">'+s.date+'</span><span style="color:'+col+';font-weight:700">'+s.score+'/'+s.total+' ('+s.pct+'%)</span></div>'}).join(''):'<div style="font-size:.82rem;color:var(--text4)">No quizzes yet.</div>'}
+
+var EXCODE={'Binary Search':'def binary_search(arr, target):\n    left, right = 0, len(arr) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n\narr = [1, 3, 5, 7, 9, 11, 13]\nprint("Found at index:", binary_search(arr, 7))\nprint("Not found:", binary_search(arr, 4))','Quick Sort':'def quicksort(arr):\n    if len(arr) <= 1: return arr\n    pivot = arr[len(arr)//2]\n    return quicksort([x for x in arr if x<pivot]) + [x for x in arr if x==pivot] + quicksort([x for x in arr if x>pivot])\n\ndata = [64,34,25,12,22,11,90]\nprint("Original:", data)\nprint("Sorted:  ", quicksort(data))','BFS Graph':'from collections import deque\ndef bfs(graph, start):\n    visited, queue, order = set(), deque([start]), []\n    while queue:\n        node = queue.popleft()\n        if node not in visited:\n            visited.add(node); order.append(node)\n            queue.extend(n for n in graph[node] if n not in visited)\n    return order\ngraph={"A":["B","C"],"B":["D","E"],"C":["F"],"D":[],"E":["F"],"F":[]}\nprint("BFS:", bfs(graph,"A"))','Neural Net':'import math\ndef sigmoid(x): return 1/(1+math.exp(-x))\ndef relu(x): return max(0,x)\nX=[0.5,0.8]\nW1=[[0.3,0.4],[0.2,0.7]]\nb1=[0.1,0.2]\nhidden=[relu(sum(X[i]*W1[j][i] for i in range(2))+b1[j]) for j in range(2)]\nprint("Hidden:", [round(h,4) for h in hidden])\nW2=[0.5,0.9]; b2=0.1\noutput=sigmoid(sum(hidden[i]*W2[i] for i in range(2))+b2)\nprint("Output:", round(output,4))'};
+(function(){var w=document.getElementById('exbtns');Object.keys(EXCODE).forEach(function(k){var b=document.createElement('button');b.className='exbtn';b.textContent=k;b.onclick=function(){document.getElementById('code-editor').value=EXCODE[k]};w.appendChild(b)})})();
+function clrCode(){document.getElementById('code-editor').value='';document.getElementById('code-output').textContent='';document.getElementById('code-output').className='info-out';document.getElementById('cstatus').textContent='Ready';document.getElementById('cstatus').className='cstatus cok'}
+function runCode(){var code=document.getElementById('code-editor').value.trim();if(!code)return;document.getElementById('runbtn').disabled=true;document.getElementById('cstatus').textContent='Running...';document.getElementById('cstatus').className='cstatus crun';document.getElementById('code-output').textContent='Running...';document.getElementById('code-output').className='info-out';fetch('/run-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})}).then(function(r){return r.json()}).then(function(d){var out=document.getElementById('code-output');if(d.error){out.textContent=d.error;out.className='err-out';document.getElementById('cstatus').textContent='Error';document.getElementById('cstatus').className='cstatus cerr'}else{out.textContent=d.output||'(No output)';out.className='ok-out';document.getElementById('cstatus').textContent='Done ('+(d.time||0).toFixed(2)+'s)';document.getElementById('cstatus').className='cstatus cok'}}).catch(function(e){document.getElementById('code-output').textContent='Error: '+e.message;document.getElementById('code-output').className='err-out'}).finally(function(){document.getElementById('runbtn').disabled=false})}
+
+function getTasks(){try{return JSON.parse(localStorage.getItem('axiom_t')||'[]')}catch(e){return[]}}
+function saveTasks(){try{localStorage.setItem('axiom_t',JSON.stringify(TASKS))}catch(e){}}
+function toggleForm(){document.getElementById('tform').classList.toggle('open')}
+function addTask(){var title=document.getElementById('ttitle').value.trim();if(!title){alert('Enter a title');return}TASKS.push({id:Date.now(),title:title,subject:document.getElementById('tsubj').value,due:document.getElementById('tdue').value,priority:document.getElementById('tpri').value,status:'todo'});saveTasks();renderTasks();document.getElementById('ttitle').value='';document.getElementById('tform').classList.remove('open')}
+function delTask(id){TASKS=TASKS.filter(function(t){return t.id!==id});saveTasks();renderTasks()}
+function moveTask(id,st){var t=TASKS.find(function(t){return t.id===id});if(t){t.status=st;saveTasks();renderTasks()}}
+function renderTasks(){TASKS=getTasks().length?getTasks():TASKS;var todo=TASKS.filter(function(t){return t.status==='todo'}),prog=TASKS.filter(function(t){return t.status==='prog'}),done=TASKS.filter(function(t){return t.status==='done'});document.getElementById('cnt-todo').textContent=todo.length;document.getElementById('cnt-prog').textContent=prog.length;document.getElementById('cnt-done').textContent=done.length;function rCol(elId,tasks,next,nlbl){var el=document.getElementById(elId);el.innerHTML='';tasks.forEach(function(t){var div=document.createElement('div');div.className='tcard';var pc=t.priority==='High'?'var(--red)':t.priority==='Medium'?'var(--orange2)':'var(--green)';div.innerHTML='<div class="tc-title">'+t.title+'</div><div class="tc-sub">'+t.subject+' &middot; <span style="color:'+pc+'">'+t.priority+'</span></div>'+(t.due?'<div class="tc-due">Due: '+t.due+'</div>':'')+(next?'<button onclick="moveTask('+t.id+',\''+next+'\')" style="margin-top:6px;background:var(--bg2);border:1px solid var(--border2);color:var(--text2);border-radius:5px;font-size:.7rem;padding:2px 8px;cursor:pointer">&#8594; '+nlbl+'</button>':'')+'<button class="tc-del" onclick="delTask('+t.id+')">&#10005;</button>';el.appendChild(div)})}rCol('tasks-todo',todo,'prog','In Progress');rCol('tasks-prog',prog,'done','Done');rCol('tasks-done',done,null,null)}
+function aiSug(){fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'Suggest 5 specific study tasks for a B.Tech CSE student learning '+MODE+'. Give task titles only, one per line, no numbering, no explanation.'}]})}).then(function(r){return r.json()}).then(function(d){var lines=(d.reply||'').split('\n').filter(function(l){return l.trim()});lines.slice(0,5).forEach(function(l){TASKS.push({id:Date.now()+Math.random(),title:l.trim(),subject:MODE,due:'',priority:'Medium',status:'todo'})});saveTasks();renderTasks()}).catch(function(e){alert('Error: '+e.message)})}
+
+function escH(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+
+
+function renderAcadStats(){
+  var p=getP(),scores=p.scores||[],dsa=(p.dsa||[]).length,dl=(p.dl||[]).length;
+  var avg=scores.length?Math.round(scores.reduce(function(a,s){return a+s.pct},0)/scores.length):0;
+  var atRisk=avg>0&&avg<50;
+  document.getElementById('acad-stats').innerHTML=
+    '<div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:13px;text-align:center"><div style="font-family:JetBrains Mono,monospace;font-size:1.4rem;font-weight:700;color:var(--orange2)">'+avg+'%</div><div style="font-size:.67rem;color:var(--text4);margin-top:2px">Avg Score</div></div>'+
+    '<div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:13px;text-align:center"><div style="font-family:JetBrains Mono,monospace;font-size:1.4rem;font-weight:700;color:#065f46">'+(dsa+dl)+'</div><div style="font-size:.67rem;color:var(--text4);margin-top:2px">Sessions Done</div></div>'+
+    '<div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:13px;text-align:center"><div style="font-family:JetBrains Mono,monospace;font-size:1.4rem;font-weight:700;color:#1e40af">'+scores.length+'</div><div style="font-size:.67rem;color:var(--text4);margin-top:2px">Quizzes Taken</div></div>'+
+    '<div style="background:'+(atRisk?'#fef2f2':'#f0fdf4')+';border:1px solid '+(atRisk?'#fecaca':'#bbf7d0')+';border-radius:10px;padding:13px;text-align:center"><div style="font-family:Syne,sans-serif;font-size:.9rem;font-weight:800;color:'+(atRisk?'#dc2626':'#16a34a')+'">'+(atRisk?'AT RISK':'ON TRACK')+'</div><div style="font-size:.67rem;color:var(--text4);margin-top:2px">Risk Status</div></div>';
+  document.getElementById('at-risk-banner').style.display=atRisk?'block':'none';
+  var chart=document.getElementById('perf-chart'),bars=document.getElementById('chart-bars');
+  if(scores.length){chart.style.display='block';bars.innerHTML='';scores.slice(0,10).reverse().forEach(function(s){var col=s.pct>=80?'#16a34a':s.pct>=50?'#d97757':'#dc2626';var b=document.createElement('div');b.style.cssText='flex:1;background:'+col+';border-radius:3px 3px 0 0;min-height:4px;height:'+Math.max(4,Math.round(s.pct*0.68))+'px;transition:all .4s';b.title=s.topic+': '+s.pct+'%';bars.appendChild(b)})}
+}
+function genQuestionBank(){
+  var topic=document.getElementById('qb-topic').value.trim();
+  if(!topic){alert('Enter a topic');return}
+  var count=parseInt(document.getElementById('qb-count').value)||8;
+  var tv=document.getElementById('qb-type').value;
+  var types=tv==='all'?['mcq','short','code']:[tv];
+  var el=document.getElementById('qb-result');
+  el.innerHTML='<span style="color:var(--orange2)">Generating...</span>';
+  fetch('/academic/question-bank',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:topic,count:count,types:types})})
+  .then(function(r){return r.json()}).then(function(d){
+    if(d.error){el.innerHTML='<span style="color:var(--red)">Error: '+d.error+'</span>';return}
+    marked.setOptions({breaks:true,gfm:true});
+    el.innerHTML='<div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;max-height:260px;overflow-y:auto;font-size:.81rem;color:var(--text1)">'+marked.parse(d.bank)+'</div>';
+  }).catch(function(e){el.innerHTML='<span style="color:var(--red)">'+e.message+'</span>'});
+}
+function evaluateAnswer(){
+  var q=document.getElementById('ev-question').value.trim(),a=document.getElementById('ev-answer').value.trim(),m=parseInt(document.getElementById('ev-marks').value)||10;
+  if(!q||!a){alert('Enter both question and answer');return}
+  var el=document.getElementById('ev-result');
+  el.innerHTML='<span style="color:var(--orange2)">Evaluating...</span>';
+  fetch('/academic/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,answer:a,marks:m})})
+  .then(function(r){return r.json()}).then(function(d){
+    if(d.error){el.innerHTML='<span style="color:var(--red)">Error: '+d.error+'</span>';return}
+    marked.setOptions({breaks:true,gfm:true});
+    el.innerHTML='<div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:11px;font-size:.81rem;color:var(--text1)">'+marked.parse(d.evaluation)+'</div>';
+  }).catch(function(e){el.innerHTML='<span style="color:var(--red)">'+e.message+'</span>'});
+}
+function runAnalytics(){
+  var p=getP(),scores=p.scores||[],el=document.getElementById('analytics-result');
+  if(!scores.length){el.innerHTML='<span style="color:var(--text4)">Take some quizzes first to see analytics.</span>';return}
+  el.innerHTML='<span style="color:var(--orange2)">Analyzing performance data...</span>';
+  fetch('/academic/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scores:scores,progress:p})})
+  .then(function(r){return r.json()}).then(function(d){
+    if(d.error){el.innerHTML='<span style="color:var(--red)">Error: '+d.error+'</span>';return}
+    marked.setOptions({breaks:true,gfm:true});
+    el.innerHTML='<div style="font-size:.82rem;color:var(--text1)">'+marked.parse(d.analysis)+'</div>';
+    if(d.stats&&d.stats.at_risk)document.getElementById('at-risk-banner').style.display='block';
+  }).catch(function(e){el.innerHTML='<span style="color:var(--red)">'+e.message+'</span>'});
+}
+
+TASKS=getTasks();renderSidebar();renderTasks();document.getElementById('minput').focus();
+</script>
+</body></html>
